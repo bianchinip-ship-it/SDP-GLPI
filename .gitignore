@@ -1,0 +1,12 @@
+# Secretos sensibles (NUNCA commitear contraseñas reales)
+01-secret.yaml
+*secret.yaml
+!01-secret.yaml.example
+.env
+.env.*
+
+# Backups y temporales
+*.swp
+*.bak
+.DS_Store
+Thumbs.db

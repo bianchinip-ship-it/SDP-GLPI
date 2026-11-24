@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spd-config
+  namespace: spd
+  labels:
+    app.kubernetes.io/name: spd
+    app.kubernetes.io/component: backend
+data:
+  # URL de la API de GLPI (debe terminar en /apirest.php)
+  GLPI_URL: "http://10.10.0.88:8080/apirest.php"
+  GLPI_PUBLIC_URL: "http://10.10.0.88:8080"
+  GLPI_VERIFY_TLS: "0"
+
+  # Encabezado del PDF generado
+  COMPANY_NAME: "Systems Corp"
+  COMPANY_ADDRESS: "Departamento de ingeniería y laboratorio|Del Tigre 3867/9|(C1437) CABA|Argentina|Tel: 4363 7199"
+  COMPANY_EMAIL: "helpdesk@systemscorp.com.ar"
+
+  # Configuración de Cookies (1 si se accede por HTTPS mediante Ingress, 0 si HTTP plano)
+  COOKIE_SECURE: "1"
+
+  # Notificaciones por correo electrónico al cliente (SMTP)
+  SMTP_HOST: "smtp.gmail.com"
+  SMTP_PORT: "587"
+  SMTP_USER: "bianchinip@systemscorp.com.ar"
+  SMTP_FROM: "bianchinip@systemscorp.com.ar"
+  SMTP_TLS: "1"
+  SMTP_SSL: "0"
+
+  # Zona horaria y formato
+  TZ_NAME: "America/Argentina/Buenos_Aires"
+  FOLLOWUP_HTML: "1"
