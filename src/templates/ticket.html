@@ -1,0 +1,587 @@
+{% extends "base.html" %}
+{% block title %}Parte Ticket #{{ t.id }}{% endblock %}
+
+{% block content %}
+<div class="ticket-detail-page">
+  <!-- Barra superior de navegación y acciones rápidas -->
+  <div class="nav-breadcrumbs-bar">
+    <a href="{{ url_for('home') }}" class="btn-breadcrumb">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Mis tickets</span>
+    </a>
+
+    {% if glpi_public_url %}
+    <a href="{{ glpi_public_url }}/front/ticket.form.php?id={{ t.id }}" target="_blank" rel="noopener"
+      class="btn-external-glpi">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <line x1="10" y1="14" x2="21" y2="3"></line>
+      </svg>
+      <span>Ver en GLPI</span>
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Cabecera / Banner informativo del ticket (Estilo GLPI) -->
+  <section class="card ticket-hero-card">
+    <div class="hero-top-row">
+      <div class="hero-id-wrap">
+        <span class="hero-ticket-badge">TICKET #{{ t.id }}</span>
+        {% set sid = status_id|default(t.status)|int %}
+        <span class="status-badge status-{{ sid }}">
+          <span class="status-dot"></span>
+          {{ status }}
+        </span>
+      </div>
+      <div class="hero-tech-info">
+        <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Técnico: <strong>{{ tech }}</strong></span>
+      </div>
+    </div>
+
+    <h1 class="hero-ticket-title">{{ t.name }}</h1>
+
+    <div class="hero-grid-meta">
+      <div class="meta-item">
+        <span class="meta-label">
+          <svg class="svg-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          Solicitante
+        </span>
+        <span class="meta-value">{{ requesters|join(', ') or 'No especificado' }}</span>
+      </div>
+      {% if entity %}
+      <div class="meta-item">
+        <span class="meta-label">
+          <svg class="svg-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          Entidad
+        </span>
+        <span class="meta-value">{{ entity }}</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Desplegable con resumen del contexto original del ticket -->
+    <details class="ticket-context-details">
+      <summary class="ticket-context-summary">
+        <span class="context-summary-left">
+          <svg class="svg-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+          </svg>
+          <span>Resumen del contexto del ticket</span>
+        </span>
+        <svg class="context-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </summary>
+
+      <div class="ticket-context-body">
+        {% if ticket_ctx and (ticket_ctx.opened or ticket_ctx.type or ticket_ctx.priority or ticket_ctx.location) %}
+        <div class="context-meta-chips">
+          {% if ticket_ctx.opened %}
+          <span class="context-chip"><strong>Apertura:</strong> {{ ticket_ctx.opened }}</span>
+          {% endif %}
+          {% if ticket_ctx.type %}
+          <span class="context-chip"><strong>Tipo:</strong> {{ ticket_ctx.type }}</span>
+          {% endif %}
+          {% if ticket_ctx.priority %}
+          <span class="context-chip"><strong>Prioridad:</strong> {{ ticket_ctx.priority }}</span>
+          {% endif %}
+          {% if ticket_ctx.location %}
+          <span class="context-chip"><strong>Ubicación:</strong> {{ ticket_ctx.location }}</span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="context-desc-text">
+          {% if ticket_ctx and ticket_ctx.summary %}
+            {{ ticket_ctx.summary }}
+          {% else %}
+            <span class="context-empty">Este ticket no tiene una descripción cargada en GLPI.</span>
+          {% endif %}
+        </div>
+
+        {% if glpi_public_url %}
+        <div class="context-footer-link">
+          <a href="{{ glpi_public_url }}/front/ticket.form.php?id={{ t.id }}" target="_blank" rel="noopener" class="btn-context-full">
+            <span>Ver información completa del caso</span>
+            <svg class="svg-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+              <polyline points="15 3 21 3 21 9"></polyline>
+              <line x1="10" y1="14" x2="21" y2="3"></line>
+            </svg>
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </details>
+  </section>
+
+  <!-- Formulario Principal del Parte -->
+  <form method="post" action="{{ url_for('firmar', tid=t.id) }}" id="parte" class="parte-form">
+    <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+
+    {% if f.get('_is_saved_draft') %}
+    <div class="alert alert-info draft-banner">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <div>
+        <strong>Parte recuperado:</strong> Se cargaron los datos guardados en GLPI para este ticket
+        {% if f.get('_saved_when') %}<span class="text-muted">(actualizado: {{ f.get('_saved_when') }})</span>{% endif
+        %}.
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- SECCIÓN 1: Datos del Pedido -->
+    <section class="card form-card">
+      <div class="card-header-styled">
+        <div class="header-icon-wrap">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h2 class="card-title-styled">1. Datos del pedido</h2>
+          <p class="card-subtitle-styled">Información comercial, cliente y domicilio de la intervención</p>
+        </div>
+      </div>
+
+      <div class="grid-row-2">
+        <div class="form-group">
+          <label class="form-label" for="inp_fecha">Fecha</label>
+          <input type="date" id="inp_fecha" name="fecha" value="{{ f.get('fecha','') }}" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="inp_hora">Hora</label>
+          <input type="time" id="inp_hora" name="hora" value="{{ f.get('hora','') }}" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inp_pedido">Nº Pedido / Presupuesto</label>
+        <input id="inp_pedido" name="pedido" value="{{ f.get('pedido','') }}" placeholder="Ej: PED-2026-904"
+          class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inp_cliente">Cliente</label>
+        <input id="inp_cliente" name="cliente" value="{{ f.get('cliente','') }}" placeholder="Razón social o nombre"
+          class="form-control">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="inp_direccion">Dirección</label>
+        <input id="inp_direccion" name="direccion" value="{{ f.get('direccion','') }}"
+          placeholder="Ej: Av. Corrientes 1234, CABA" class="form-control">
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2: Equipos y Diagnóstico -->
+    <section class="card form-card">
+      <div class="card-header-styled">
+        <div class="header-icon-wrap">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+        </div>
+        <div>
+          <h2 class="card-title-styled">2. Equipos y diagnóstico</h2>
+          <p class="card-subtitle-styled">Identificación de los dispositivos intervenidos y síntoma reportado</p>
+        </div>
+      </div>
+
+      <div id="equipos_wrapper" class="equipos-block">
+        <!-- Primer equipo (Carga habitual) -->
+        <div class="equipo-card-box">
+          <div class="equipo-box-header">
+            <span class="equipo-badge">Equipo principal</span>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Dispositivo</label>
+            <input name="equipo" value="{{ f.get('equipo','') }}"
+              placeholder="Ej: Notebook, Servidor, PC, Switch, Impresora" class="form-control">
+          </div>
+
+          <div class="grid-row-2">
+            <div class="form-group">
+              <label class="form-label">Modelo</label>
+              <input name="modelo" value="{{ f.get('modelo','') }}" placeholder="Ej: HP ProBook 450 G9"
+                class="form-control">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nº de serie</label>
+              <input name="serie" value="{{ f.get('serie','') }}" placeholder="Ej: 5CD1234567" class="form-control">
+            </div>
+          </div>
+        </div>
+
+        <!-- Contenedor para equipos adicionales -->
+        <div id="extra_equipos_container">
+          {% for eq in f.get('equipos_extra', []) %}
+          <div class="extra-eq-row equipo-card-box mt-3">
+            <div class="equipo-box-header">
+              <span class="equipo-badge secondary">Equipo adicional</span>
+              <button type="button" class="btn-remove-eq" title="Quitar equipo">✕ Quitar</button>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Dispositivo</label>
+              <input name="equipo_extra[]" value="{{ eq.get('equipo','') }}"
+                placeholder="Ej: Monitor, Impresora, Notebook" class="form-control">
+            </div>
+            <div class="grid-row-2">
+              <div class="form-group">
+                <label class="form-label">Modelo</label>
+                <input name="modelo_extra[]" value="{{ eq.get('modelo','') }}" placeholder="Ej: Dell P2419H"
+                  class="form-control">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nº de serie</label>
+                <input name="serie_extra[]" value="{{ eq.get('serie','') }}" placeholder="Ej: CN012345"
+                  class="form-control">
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="add-eq-action mt-3">
+          <button type="button" class="btn btn-secondary btn-sm" id="btn_agregar_otro_equipo">
+            <svg class="svg-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Agregar otro equipo</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group mt-3">
+        <label class="form-label">Tipo de falla / Diagnóstico inicial</label>
+        <textarea name="falla" rows="2" placeholder="Descripción de la falla reportada o detectada..."
+          class="form-control">{{ f.get('falla','') }}</textarea>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 3: Detalle del Trabajo -->
+    <section class="card form-card">
+      <div class="card-header-styled">
+        <div class="header-icon-wrap">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 class="card-title-styled">3. Detalle de tareas y repuestos</h2>
+          <p class="card-subtitle-styled">Acciones técnicas realizadas y componentes reemplazados</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Notas y observaciones</label>
+        <textarea name="notas" rows="2" placeholder="Observaciones complementarias, condiciones del lugar, etc."
+          class="form-control">{{ f.get('notas','') }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label label-required">
+          Tarea realizada
+          <span class="required-badge">* Obligatorio</span>
+        </label>
+        <textarea name="tarea" rows="5" required
+          placeholder="Detallá el procedimiento técnico llevado a cabo en el cliente..."
+          class="form-control">{{ f.get('tarea','') }}</textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Repuestos utilizados</label>
+        <textarea name="repuestos" rows="2" placeholder="Ej: 1x Disco SSD 500GB Kingston, 1x Fuente ATX..."
+          class="form-control">{{ f.get('repuestos','') }}</textarea>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 4: Registro de Tiempos -->
+    <section class="card form-card">
+      <div class="card-header-styled">
+        <div class="header-icon-wrap">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h2 class="card-title-styled">4. Tiempos de atención</h2>
+          <p class="card-subtitle-styled">Cargá Comienzo y Finalizado (y las pausas intermedias) para calcular el tiempo
+            trabajado</p>
+        </div>
+      </div>
+
+      <div class="timeline-table">
+        <div class="tl-header-row">
+          <span>Hito</span>
+          <span>Fecha</span>
+          <span>Hora</span>
+          <span>T.V.</span>
+          <span>Acción</span>
+        </div>
+        {% for key, label, kind in ROWS %}
+        <div class="tlrow">
+          <div class="tl-col-name">
+            <span class="tl-dot-kind {{ kind }}"></span>
+            <strong>{{ label }}</strong>
+          </div>
+          <div class="tl-col-date">
+            <input type="date" name="t_{{ key }}_f" id="{{ key }}_f" value="{{ f.get('t_' ~ key ~ '_f','') }}"
+              aria-label="{{ label }} fecha" class="form-control form-control-sm">
+          </div>
+          <div class="tl-col-time">
+            <input type="time" name="t_{{ key }}_h" id="{{ key }}_h" value="{{ f.get('t_' ~ key ~ '_h','') }}"
+              aria-label="{{ label }} hora" class="form-control form-control-sm">
+          </div>
+          <div class="tl-col-tv">
+            <input name="t_{{ key }}_tv" placeholder="T.V." value="{{ f.get('t_' ~ key ~ '_tv','') }}"
+              aria-label="{{ label }} T.V." maxlength="20" class="form-control form-control-sm">
+          </div>
+          <div class="tl-col-btn">
+            <button type="button" class="btn btn-secondary btn-xs btn-now" data-now="{{ key }}">
+              <svg class="svg-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <span>Ahora</span>
+            </button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <!-- SECCIÓN 5: Notificación por Correo -->
+    <section class="card form-card">
+      <div class="card-header-styled">
+        <div class="header-icon-wrap">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h2 class="card-title-styled">5. Notificación por correo (opcional)</h2>
+          <p class="card-subtitle-styled">Se enviará automáticamente una copia en PDF del parte firmado a los correos
+            especificados</p>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="cliente_email">Correo del cliente</label>
+        <input type="email" name="cliente_email" id="cliente_email"
+          value="{{ f.get('cliente_email', detected_emails[0] if detected_emails else '') }}"
+          placeholder="cliente@ejemplo.com" class="form-control">
+      </div>
+
+      {% if detected_emails and detected_emails|length > 1 %}
+      <div class="detected-emails-box">
+        <span class="detected-label">Correos sugeridos encontrados en GLPI:</span>
+        <div class="detected-chips">
+          {% for dem in detected_emails[1:] %}
+          <button type="button" class="btn-email-tag" data-email="{{ dem }}">
+            <svg class="svg-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>{{ dem }}</span>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div id="extra_emails_container" class="extra-emails-list">
+        {% for extra in f.get('emails_extra', []) %}
+        <div class="email-row-extra">
+          <input type="email" name="emails_extra[]" value="{{ extra }}" placeholder="correo_adicional@ejemplo.com"
+            class="form-control">
+          <button type="button" class="remove-email-btn" title="Quitar correo">✕</button>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="mt-2">
+        <button type="button" class="btn btn-secondary btn-sm" id="btn_agregar_email">
+          <svg class="svg-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Agregar otro correo</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 6: Firmas Digitales -->
+    <section class="card form-card">
+      <div class="card-header-styled">
+        <div class="header-icon-wrap">
+          <svg class="header-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"></path>
+            <line x1="16" y1="8" x2="2" y2="22"></line>
+            <line x1="17.5" y1="15" x2="9" y2="15"></line>
+          </svg>
+        </div>
+        <div>
+          <h2 class="card-title-styled">6. Firmas de conformidad</h2>
+          <p class="card-subtitle-styled">Firma táctil en pantalla del técnico interviniente y del cliente receptor</p>
+        </div>
+      </div>
+
+      <!-- Firma del Técnico -->
+      <div class="sig-block-wrapper">
+        <div class="sig-label-row">
+          <label class="form-label">Firma del técnico *</label>
+          <span class="sig-who-badge">Técnico: {{ tech }}</span>
+        </div>
+        <div class="sigslot" id="box_tec">
+          <button type="button" class="sigopen" data-slot="tec" aria-label="Firmar como técnico">
+            <div class="sigempty">
+              <svg class="sig-touch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+              <span>Tocá acá para firmar como técnico</span>
+            </div>
+            <img class="sigimg" alt="Firma del técnico" hidden>
+          </button>
+          <div class="sigactions" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" data-slot="tec">Volver a firmar</button>
+            <button type="button" class="btn btn-link btn-danger" data-del="tec">Borrar firma</button>
+          </div>
+        </div>
+        <input type="hidden" name="firma_tec" id="firma_tec_data">
+      </div>
+
+      <!-- Firma del Cliente -->
+      <div class="sig-block-wrapper mt-4">
+        <div class="form-group">
+          <label class="form-label label-required">
+            Aclaración del cliente (Nombre y Apellido)
+            <span class="required-badge">* Requerido</span>
+          </label>
+          <input name="firmante_nombre" required value="{{ f.get('firmante_nombre','') }}"
+            placeholder="Nombre completo de quien recibe el servicio" class="form-control">
+        </div>
+
+        <div class="sig-label-row mt-2">
+          <label class="form-label">Firma de conformidad del cliente *</label>
+        </div>
+        <div class="sigslot" id="box_cli">
+          <button type="button" class="sigopen" data-slot="cli" aria-label="Firma del cliente">
+            <div class="sigempty">
+              <svg class="sig-touch-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 20h9"></path>
+                <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+              </svg>
+              <span>Tocá acá para firmar el cliente</span>
+            </div>
+            <img class="sigimg" alt="Firma del cliente" hidden>
+          </button>
+          <div class="sigactions" hidden>
+            <button type="button" class="btn btn-secondary btn-sm" data-slot="cli">Volver a firmar</button>
+            <button type="button" class="btn btn-link btn-danger" data-del="cli">Borrar firma</button>
+          </div>
+        </div>
+        <input type="hidden" name="firma_cli" id="firma_cli_data">
+      </div>
+    </section>
+
+    <!-- Barra de Acciones Final -->
+    <div class="actions-dock">
+      <button type="submit" name="accion" value="firmar" class="btn btn-success btn-lg btn-action-main" id="enviar">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+        <span>Firmar y adjuntar al ticket</span>
+      </button>
+
+      <button type="submit" name="accion" value="pendiente" class="btn btn-warning btn-lg btn-action-sub"
+        id="btn_pendiente" formnovalidate>
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="10" y1="15" x2="10" y2="9"></line>
+          <line x1="14" y1="15" x2="14" y2="9"></line>
+        </svg>
+        <span>Guardar y poner en Pendiente</span>
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Modal de Firma Táctil a Pantalla Completa -->
+<div id="padModal" class="padmodal" hidden role="dialog" aria-modal="true" aria-labelledby="padTitle">
+  <div class="padhead">
+    <div class="padtitle-wrap">
+      <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+      <strong id="padTitle">Panel de Firma Digital</strong>
+    </div>
+    <span class="pad-hint-rotate">Podés girar el celular en horizontal</span>
+  </div>
+
+  <div class="padarea" id="padArea">
+    <canvas id="padCanvas" aria-label="Zona de firma digital"></canvas>
+    <div class="padline"></div>
+    <div class="padhint" id="padHint">Firmá dentro de este recuadro</div>
+  </div>
+
+  <div class="padfoot">
+    <button type="button" class="btn btn-secondary" id="padClear">
+      <svg class="svg-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 6h18"></path>
+        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+      </svg>
+      <span>Borrar trazo</span>
+    </button>
+    <button type="button" class="btn btn-secondary" id="padCancel">Cancelar</button>
+    <button type="button" class="btn btn-primary" id="padSave" disabled>
+      <svg class="svg-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="20 6 9 17 4 12"></polyline>
+      </svg>
+      <span>Guardar firma</span>
+    </button>
+  </div>
+</div>
+
+<script>
+  window.PARTE = {
+    uid: {{ uid | tojson }},
+  initialEquipos: { { (f.get('equipos') or[]) | tojson } }
+  };
+</script>
+<script src="{{ url_for('static', filename='firma.js') }}"></script>
+{% endblock %}

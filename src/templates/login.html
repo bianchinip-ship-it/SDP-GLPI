@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Ingresar{% endblock %}
+
+{% block content %}
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="login-logo-wrap">
+        <img src="{{ url_for('static', filename='logo_spd.png') }}" class="login-logo" alt="Systems Corp - S.P.D">
+      </div>
+      <h1 class="login-title">Acceso a S.P.D</h1>
+      <p class="login-subtitle">Ingresá con tu usuario y contraseña de GLPI para gestionar y firmar partes de servicio
+        técnico.</p>
+    </div>
+
+    <form method="post" class="login-form">
+      <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="next" value="{{ next }}">
+
+      <div class="form-group">
+        <label for="usuario" class="form-label">Usuario de GLPI</label>
+        <div class="input-with-icon">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <input id="usuario" name="usuario" autocomplete="username" autocapitalize="none" required autofocus
+            placeholder="Ej: tecnico1" class="form-control">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="clave" class="form-label">Contraseña</label>
+        <div class="input-with-icon">
+          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+          <input id="clave" name="clave" type="password" autocomplete="current-password" required placeholder="••••••••"
+            class="form-control">
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block btn-lg" type="submit">
+        <span>Ingresar al sistema</span>
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </form>
+
+    <div class="login-footer-info">
+      <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+      <span>Autenticación directa contra la API de GLPI</span>
+    </div>
+  </div>
+</div>
+{% endblock %}
