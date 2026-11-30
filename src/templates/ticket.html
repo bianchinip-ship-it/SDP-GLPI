@@ -580,8 +580,8 @@
 <script>
   window.PARTE = {
     uid: {{ uid | tojson }},
-  initialEquipos: { { (f.get('equipos') or[]) | tojson } }
+    initialEquipos: {{ (f.get('equipos') or []) | tojson }}
   };
 </script>
-<script src="{{ url_for('static', filename='firma.js') }}"></script>
+<script src="{{ url_for('static', filename='firma.js') }}?v=3.4"></script>
 {% endblock %}

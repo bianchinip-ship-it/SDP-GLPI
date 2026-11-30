@@ -1492,6 +1492,14 @@ textarea.form-control {
   display: none;
 }
 
+[hidden],
+.sigimg[hidden],
+.sigactions[hidden],
+.sigslot:not(.filled) .sigimg,
+.sigslot:not(.filled) .sigactions {
+  display: none !important;
+}
+
 .sigimg {
   max-width: 100%;
   max-height: 110px;

@@ -231,8 +231,18 @@
       } else if (extraEmailsContainer) {
         var row = document.createElement('div');
         row.className = 'email-row-extra';
-        row.innerHTML = '<input type="email" name="emails_extra[]" value="' + escapeHtml(em) + '" class="form-control">' +
-          '<button type="button" class="remove-email-btn" title="Quitar">✕</button>';
+        var inp = document.createElement('input');
+        inp.type = 'email';
+        inp.name = 'emails_extra[]';
+        inp.value = em || '';
+        inp.className = 'form-control';
+        var rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'remove-email-btn';
+        rm.title = 'Quitar';
+        rm.textContent = '✕';
+        row.appendChild(inp);
+        row.appendChild(rm);
         extraEmailsContainer.appendChild(row);
       }
       btn.remove();
