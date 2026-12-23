@@ -30,8 +30,8 @@ spec:
         fsGroup: 1000
       containers:
         - name: spd-container
-          # Reemplazar con la imagen publicada en GHCR o Registry corporativo
-          image: ghcr.io/USUARIO_GITHUB/spd-glpi:latest
+          # Imagen compilada automáticamente por GitHub Actions en GHCR
+          image: ghcr.io/bianchinip-ship-it/sdp-glpi:develop
           imagePullPolicy: Always
           ports:
             - name: http

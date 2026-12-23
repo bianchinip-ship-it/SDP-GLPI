@@ -1,12 +1,44 @@
-# Secretos sensibles (NUNCA commitear contraseñas reales)
-01-secret.yaml
-*secret.yaml
-!01-secret.yaml.example
-.env
-.env.*
+# Python y caché
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.Python
+build/
+dist/
 
-# Backups y temporales
-*.swp
+# Entornos virtuales
+.venv/
+venv/
+ENV/
+env/
+
+# Secretos y configuración sensible (NUNCA subir a GitHub)
+.env
+.env.local
+.env.production
+.env.*.local
+k8s/01-secret.yaml
+*secret.yaml
+!k8s/01-secret.yaml.example
+
+# Pruebas locales y artefactos generados
+.pytest_cache/
+.coverage
+htmlcov/
+mock_out/
+shots/
+
+# Empaquetados, backups, carpetas duplicadas y sistema operativo
+*.zip
+*.tar.gz
 *.bak
+.vscode/
+.idea/
+*.swp
+*.swo
 .DS_Store
 Thumbs.db
+parte-glpi/
+SDP-GLPI/

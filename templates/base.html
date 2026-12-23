@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e293b">
+  <meta name="description" content="S.P.D - Sistema de Parte Digital de Systems Corp integrado con GLPI">
+  <title>{% block title %}Inicio{% endblock %} · S.P.D · {{ company }}</title>
+
+  <!-- Mini iconos de pestaña (Favicon) -->
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png') }}">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}?v=3.4">
+</head>
+
+<body>
+  <!-- Barra de navegación superior estilo GLPI -->
+  <header class="top-nav">
+    <div class="nav-container">
+      <a class="nav-brand" href="{{ url_for('home') }}" aria-label="S.P.D - Systems Corp">
+        {% if logo_nav_b64 %}
+        <img src="data:image/png;base64,{{ logo_nav_b64 }}" class="nav-logo" alt="Systems Corp">
+        {% else %}
+        <img src="{{ url_for('static', filename='logo_nav.png') }}" class="nav-logo" alt="Systems Corp">
+        {% endif %}
+        <div class="nav-brand-sep" aria-hidden="true"></div>
+        <div class="nav-brand-text">
+          <span class="brand-spd">S.P.D</span>
+          <span class="brand-sub">Sistema de Parte Digital</span>
+        </div>
+      </a>
+
+      {% if session.glpi_token %}
+      <div class="nav-user-bar">
+        <div class="user-pill" title="Técnico: {{ session.user_name }}">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span class="user-name">{{ session.user_name }}</span>
+        </div>
+        <form method="post" action="{{ url_for('logout') }}" class="form-logout">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="btn-logout" type="submit" title="Cerrar sesión">
+            <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span class="logout-label">Salir</span>
+          </button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="main-wrapper">
+    {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% if msgs %}
+    <div class="flash-stack">
+      {% for cat, msg in msgs %}
+      <div class="flash flash-{{ cat }}">
+        {% if cat == 'ok' or cat == 'success' %}
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+          <polyline points="22 4 12 14.01 9 11.01"></polyline>
+        </svg>
+        {% elif cat == 'error' %}
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="15" y1="9" x2="9" y2="15"></line>
+          <line x1="9" y1="9" x2="15" y2="15"></line>
+        </svg>
+        {% else %}
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        {% endif %}
+        <div class="flash-content">{{ msg }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="footer-title"><strong>S.P.D</strong> · Sistema de Parte Digital</span>
+        <span class="footer-dot">•</span>
+        <span class="footer-company">Systems Corp</span>
+      </div>
+      <div class="footer-meta">
+        <span>Conectado con GLPI</span>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>
