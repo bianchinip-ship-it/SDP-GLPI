@@ -110,15 +110,16 @@
 
         <div class="context-desc-text">
           {% if ticket_ctx and ticket_ctx.summary %}
-            {{ ticket_ctx.summary }}
+          {{ ticket_ctx.summary }}
           {% else %}
-            <span class="context-empty">Este ticket no tiene una descripción cargada en GLPI.</span>
+          <span class="context-empty">Este ticket no tiene una descripción cargada en GLPI.</span>
           {% endif %}
         </div>
 
         {% if glpi_public_url %}
         <div class="context-footer-link">
-          <a href="{{ glpi_public_url }}/front/ticket.form.php?id={{ t.id }}" target="_blank" rel="noopener" class="btn-context-full">
+          <a href="{{ glpi_public_url }}/front/ticket.form.php?id={{ t.id }}" target="_blank" rel="noopener"
+            class="btn-context-full">
             <span>Ver información completa del caso</span>
             <svg class="svg-icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
@@ -580,7 +581,7 @@
 <script>
   window.PARTE = {
     uid: {{ uid | tojson }},
-    initialEquipos: {{ (f.get('equipos') or []) | tojson }}
+  initialEquipos: { { (f.get('equipos') or[]) | tojson } }
   };
 </script>
 <script src="{{ url_for('static', filename='firma.js') }}?v=3.4"></script>

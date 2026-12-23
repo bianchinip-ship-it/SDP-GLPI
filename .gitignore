@@ -1,48 +1,44 @@
-# Python
+# Python y caché
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-.Python
-env/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
-*.egg
+.Python
+build/
+dist/
 
 # Entornos virtuales
+.venv/
 venv/
 ENV/
 env/
-.venv/
 
-# Secretos y variables de entorno (NUNCA versionar en Git)
+# Secretos y configuración sensible (NUNCA subir a GitHub)
 .env
 .env.local
 .env.production
-*.secret.yaml
-*secrets.yaml
-!*.secret.yaml.example
+.env.*.local
+k8s/01-secret.yaml
+*secret.yaml
+!k8s/01-secret.yaml.example
 
-# IDEs & OS
+# Pruebas locales y artefactos generados
+.pytest_cache/
+.coverage
+htmlcov/
+mock_out/
+shots/
+
+# Empaquetados, backups, carpetas duplicadas y sistema operativo
+*.zip
+*.tar.gz
+*.bak
 .vscode/
 .idea/
 *.swp
 *.swo
 .DS_Store
 Thumbs.db
-
-# Archivos comprimidos y backups
-*.zip
-*.tar.gz
+parte-glpi/
+SDP-GLPI/
