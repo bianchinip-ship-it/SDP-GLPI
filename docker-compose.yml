@@ -1,0 +1,24 @@
+services:
+  parte-glpi:
+    build: .
+    container_name: parte-glpi
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # Puerto 8090 público en el servidor (para no colisionar con 8080 ni 8000)
+      - "8090:8000"
+    volumes:
+      - ./app.py:/app/app.py:ro
+      - ./templates:/app/templates:ro
+      - ./static:/app/static:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    # Si GLPI corre en otra red de Docker y querés llamarlo por nombre de
+    # contenedor (GLPI_URL=http://nombre-contenedor/apirest.php), descomentá:
+    # networks:
+    #   - glpi_net
+
+# networks:
+#   glpi_net:
+#     external: true
+#     name: NOMBRE_DE_LA_RED_DE_TU_GLPI   # ver con: docker network ls

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Mis Tickets{% endblock %}
+
+{% block content %}
+<div class="tickets-page">
+  <!-- Tarjeta de Búsqueda Rápida por ID -->
+  <section class="card search-card">
+    <div class="search-header">
+      <div class="card-icon-wrap">
+        <svg class="card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </div>
+      <div>
+        <h2 class="search-title">Búsqueda directa</h2>
+        <p class="search-subtitle">Ingresá el número de ticket para abrir o crear su parte técnico</p>
+      </div>
+    </div>
+
+    <form method="get" action="{{ url_for('abrir') }}" class="search-form">
+      <div class="search-input-wrap">
+        <span class="search-prefix">#</span>
+        <input name="ticket" inputmode="numeric" pattern="[0-9]*" placeholder="Ej: 8873" aria-label="Número de ticket"
+          class="form-control search-input" required>
+      </div>
+      <button class="btn btn-primary" type="submit">
+        <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="12" y1="18" x2="12" y2="12"></line>
+          <line x1="9" y1="15" x2="15" y2="15"></line>
+        </svg>
+        <span>Abrir parte</span>
+      </button>
+    </form>
+  </section>
+
+  {% if note %}
+  <div class="alert alert-warning">
+    <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"></circle>
+      <line x1="12" y1="8" x2="12" y2="12"></line>
+      <line x1="12" y1="16" x2="12.01" y2="16"></line>
+    </svg>
+    <span>{{ note }}</span>
+  </div>
+  {% endif %}
+
+  <!-- Listado de Tickets Asignados (Estilo GLPI) -->
+  <section class="tickets-section">
+    <div class="section-title-bar">
+      <div class="title-with-badge">
+        <div class="section-icon-wrap">
+          <svg class="section-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M15 5v2"></path>
+            <path d="M15 11v2"></path>
+            <path d="M15 17v2"></path>
+            <path
+              d="M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z">
+            </path>
+          </svg>
+        </div>
+        <h1 class="page-title">Mis tickets asignados</h1>
+        {% if tickets %}
+        <span class="count-pill">{{ tickets|length }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if tickets %}
+    <div class="ticket-list">
+      {% for t in tickets %}
+      {% set sid = t.status|int %}
+      <a href="{{ url_for('ticket', tid=t.id) }}" class="ticket-card-item">
+        <div class="ticket-id-badge">
+          <span class="ticket-hash">#</span>
+          <span class="ticket-number">{{ t.id }}</span>
+        </div>
+
+        <div class="ticket-main-info">
+          <div class="ticket-title-text">{{ t.title }}</div>
+          <div class="ticket-meta-tags">
+            <span class="status-badge status-{{ sid }}">
+              <span class="status-dot"></span>
+              {{ t.status_name or status_names.get(sid, 'Estado ' ~ sid) }}
+            </span>
+          </div>
+        </div>
+
+        <div class="ticket-arrow">
+          <svg class="svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% elif not note %}
+    <div class="empty-state-card">
+      <div class="empty-icon-wrap">
+        <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </div>
+      <h3 class="empty-title">¡No tenés tickets abiertos pendientes!</h3>
+      <p class="empty-desc">Todos tus tickets asignados en GLPI están al día o podés abrir un parte nuevo usando el
+        buscador de arriba.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
