@@ -1,0 +1,61 @@
+# ==============================================================================
+# .dockerignore — S.P.D (Sistema de Parte Digital)
+# Excluye todo lo que NO es necesario dentro de la imagen Docker en producción.
+# ==============================================================================
+
+# 1. Control de versiones y CI/CD
+.git/
+.gitignore
+.gitattributes
+.github/
+
+# 2. Documentación (el documento de arquitectura se excluye explícitamente)
+*.md
+README.md
+CHANGELOG.md
+ARQUITECTURA.md
+docs/
+
+# 3. Secretos y configuración local (se inyectan en runtime por env / K8s Secret)
+.env
+.env.*
+.env.example
+
+# 4. Orquestación externa, definición de build y scripts auxiliares
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.*.yml
+k8s/
+actualizar.sh
+push-to-github.bat
+
+# 5. Pruebas automatizadas y artefactos de test
+tests/
+pytest.ini
+.pytest_cache/
+mock_out/
+shots/
+.coverage
+htmlcov/
+
+# 6. Cachés, compilados y entornos virtuales de Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+
+# 7. Empaquetados, copias locales, respaldos e IDEs
+*.zip
+*.tar.gz
+*.bak
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+node_modules/
+parte-glpi/
+SDP-GLPI/
